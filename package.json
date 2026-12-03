@@ -1,0 +1,16 @@
+{
+  "name": "classroom-screen",
+  "version": "1.0.0",
+  "description": "교실 화면 모아보기 - 학생 화면을 교사 PC에서 한눈에",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
