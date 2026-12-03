@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>선생님 · 교실 화면 모아보기</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="teacher">
+    <div class="topbar">
+      <a class="brand" href="/" title="처음 화면"><span class="brand-mark">▣</span>화면 모아보기</a>
+      <div class="code-chip"><small>교실 코드</small><b id="code">----</b></div>
+      <div class="counts">접속 <b id="nJoined">0</b>명 · 화면 보내는 중 <b id="nLive">0</b>명</div>
+      <div class="tabs">
+        <button id="tabAll" class="on">전체 (<span id="cAll">0</span>)</button>
+        <button id="tabFav">★ 즐겨찾기 (<span id="cFav">0</span>)</button>
+      </div>
+      <div class="spacer"></div>
+      <span class="conn"><span class="dot" id="connDot"></span><span id="connText">연결 중</span></span>
+      <button id="showCodeBtn">코드 크게 보기</button>
+      <button id="newCodeBtn" class="danger">새 코드 받기</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="grid" id="grid"></div>
+      <div class="empty hidden" id="empty"></div>
+
+      <div class="single hidden" id="single">
+        <div class="single-bar">
+          <button id="backBtn">← 모아보기</button>
+          <button class="star" id="singleStar">☆</button>
+          <span class="name" id="singleName"></span>
+          <div class="spacer"></div>
+          <span class="single-hint">← → 키로 이동 · Esc로 돌아가기</span>
+          <button id="prevBtn">◀ 이전</button>
+          <button id="nextBtn">다음 ▶</button>
+        </div>
+        <div class="single-video">
+          <video id="singleVideo" autoplay muted playsinline></video>
+          <div class="placeholder hidden" id="singlePlaceholder"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="overlay">
+    <div>
+      <div>교실 코드</div>
+      <div class="big-code" id="bigCode">----</div>
+      <div class="addr">크롬에서 <b id="addr"></b> 접속</div>
+      <div class="close-hint">아무 곳이나 누르면 닫혀요</div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/teacher.js"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>교실 화면 모아보기 — 학생 화면을 선생님 PC에서 한눈에</title>
+  <meta name="description" content="설치·회원가입 없이 주소 하나로, 학생 크롬북·노트북 화면을 선생님 PC에서 한눈에 보는 무료 웹앱">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { background: #fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+    section { padding: 72px 0; }
+    .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; color: var(--primary-dark); background: var(--primary-soft); padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+    h2 { font-size: clamp(24px, 3.2vw, 32px); margin: 0 0 10px; letter-spacing: -0.03em; }
+    .lead { color: var(--muted); margin: 0 0 32px; line-height: 1.7; font-size: 17px; }
+    .center { text-align: center; }
+
+    /* 상단 */
+    .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+    .nav .brand { font-size: 17px; }
+    .nav .brand-mark { width: 32px; height: 32px; font-size: 16px; border-radius: 10px; }
+    .nav a.small { text-decoration: none; color: var(--ink); font-weight: 600; font-size: 15px; padding: 8px 14px; border-radius: 10px; }
+    .nav a.small:hover { background: rgba(255,255,255,.7); }
+
+    .hero {
+      padding: 0 0 80px; position: relative; overflow: hidden;
+      background:
+        radial-gradient(700px 480px at 0% 0%, #d4f4ec 0%, transparent 65%),
+        radial-gradient(700px 480px at 100% 10%, #dbeaff 0%, transparent 65%),
+        linear-gradient(180deg, #f3fbf9 0%, #fff 100%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding-top: 40px; }
+    .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.2; margin: 0 0 18px; letter-spacing: -0.04em; }
+    .hero h1 em {
+      font-style: normal; background: linear-gradient(90deg, #12a594, #2f7ff0); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero p { font-size: 18px; color: #3f5d66; line-height: 1.75; margin: 0 0 30px; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+    .cta a {
+      text-decoration: none; padding: 16px 26px; border-radius: 14px; font-weight: 700; font-size: 17px;
+      border: 1.5px solid var(--line); color: var(--ink); background: #fff; transition: all .15s;
+    }
+    .cta a:hover { transform: translateY(-1px); border-color: #b9dcd6; }
+    .cta a.main { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 8px 22px rgba(18,165,148,.32); }
+    .cta a.main:hover { background: var(--primary-dark); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 28px; }
+    .badges span { background: rgba(255,255,255,.85); border: 1px solid var(--line); padding: 7px 13px; border-radius: 999px; font-size: 14px; color: #3f5d66; }
+    .badges span::before { content: '✓'; color: var(--primary); font-weight: 800; margin-right: 6px; }
+
+    /* 화면 예시 */
+    .device { background: #fff; border-radius: 20px; padding: 12px; box-shadow: 0 20px 50px rgba(23,50,58,.16), 0 2px 6px rgba(23,50,58,.06); transform: rotate(-1.2deg); }
+    .device-bar { display: flex; align-items: center; gap: 8px; padding: 4px 6px 10px; font-size: 12px; color: var(--muted); }
+    .device-bar i { width: 9px; height: 9px; border-radius: 50%; background: #e3ebea; display: inline-block; }
+    .device-bar .code { margin-left: auto; background: var(--primary-soft); color: var(--primary-dark); font-weight: 800; padding: 2px 9px; border-radius: 999px; letter-spacing: 2px; }
+    .mock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .mock div { aspect-ratio: 16/10; border-radius: 6px; position: relative; overflow: hidden; }
+    .mock div:nth-child(5n+1) { background: linear-gradient(135deg, #c9f1e8, #9fe2d3); }
+    .mock div:nth-child(5n+2) { background: linear-gradient(135deg, #d6e8ff, #a9cbff); }
+    .mock div:nth-child(5n+3) { background: linear-gradient(135deg, #fff1cc, #ffd98a); }
+    .mock div:nth-child(5n+4) { background: linear-gradient(135deg, #e9e2ff, #c8b8ff); }
+    .mock div:nth-child(5n+5) { background: linear-gradient(135deg, #ffe0e3, #ffb7bf); }
+    .mock div::before { content: ''; position: absolute; left: 10%; top: 18%; width: 55%; height: 9%; border-radius: 3px; background: rgba(255,255,255,.75); box-shadow: 0 10px 0 rgba(255,255,255,.5), 0 20px 0 rgba(255,255,255,.4); }
+    .mock div.off { background: repeating-linear-gradient(135deg, #eef3f3 0 8px, #f6f9f9 8px 16px); }
+    .mock div.off::before { display: none; }
+    .mock div.fav::after { content: '★'; position: absolute; right: 5px; bottom: 2px; color: #ffb020; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,.2); }
+
+    /* 기능 */
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { border: 1px solid var(--line); border-radius: 20px; padding: 26px; background: #fff; transition: all .15s; }
+    .card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+    .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-size: 22px; margin-bottom: 16px; }
+    .ic.mint { background: #dcf5ef; color: #0c8a7b; }
+    .ic.sun { background: #fff2d2; color: #c98100; }
+    .ic.sky { background: #e1edff; color: #2563c9; }
+    .card h3 { margin: 0 0 8px; font-size: 19px; }
+    .card p { margin: 0; color: var(--muted); line-height: 1.7; font-size: 15px; }
+
+    /* 사용 방법 */
+    .soft { background: #f5faf9; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .steps .box { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 26px 28px; }
+    .steps h3 { margin: 0 0 18px; font-size: 19px; display: flex; align-items: center; gap: 10px; }
+    .who-tag { font-size: 13px; padding: 4px 10px; border-radius: 999px; font-weight: 700; }
+    .who-tag.t { background: #dcf5ef; color: #0c8a7b; }
+    .who-tag.s { background: #e1edff; color: #2563c9; }
+    .steps ol { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+    .steps li { counter-increment: n; position: relative; padding: 0 0 14px 42px; line-height: 1.6; }
+    .steps li::before {
+      content: counter(n); position: absolute; left: 0; top: -1px; width: 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--primary-soft); color: var(--primary-dark);
+    }
+    .steps .s li::before { background: #e1edff; color: #2563c9; }
+    .steps code { background: #eef4f3; padding: 2px 7px; border-radius: 6px; font-size: 14px; font-family: inherit; font-weight: 600; }
+
+    /* 기기 */
+    .devices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .dev { border: 1px solid var(--line); border-radius: 18px; padding: 20px; background: #fff; }
+    .dev .tag { display: inline-block; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .dev .yes { background: #ddf5e8; color: #128a52; }
+    .dev .no { background: #ffe5e6; color: #c53035; }
+    .dev h3 { margin: 0 0 6px; font-size: 17px; }
+    .dev p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .note { color: var(--muted); font-size: 14px; margin-top: 16px; }
+
+    /* FAQ */
+    .faq { max-width: 760px; margin: 0 auto; }
+    details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; transition: box-shadow .15s; }
+    details[open] { box-shadow: var(--shadow); }
+    summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; color: var(--primary); font-size: 20px; line-height: 1; }
+    details[open] summary::after { content: '–'; }
+    details p { margin: 10px 0 0; color: #3f5d66; line-height: 1.75; }
+
+    /* 개인정보 */
+    .privacy-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .pv { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+    .pv b { display: block; font-size: 16px; margin-bottom: 6px; }
+    .pv span { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .final {
+      text-align: center; padding: 80px 0; color: #fff;
+      background: radial-gradient(700px 400px at 15% 20%, #1fb9a5 0%, transparent 65%), radial-gradient(700px 400px at 85% 80%, #3b82f6 0%, transparent 65%), #12857a;
+    }
+    .final h2 { color: #fff; }
+    .final .lead { color: rgba(255,255,255,.85); }
+    .final .cta { justify-content: center; }
+    .final .cta a { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.12); color: #fff; }
+    .final .cta a.main { background: #fff; color: var(--primary-dark); border-color: #fff; box-shadow: 0 8px 22px rgba(0,0,0,.15); }
+    footer { padding: 26px 0 40px; color: var(--muted); font-size: 13px; text-align: center; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .cards, .steps { grid-template-columns: 1fr; }
+      .devices, .privacy-grid { grid-template-columns: 1fr 1fr; }
+      section { padding: 52px 0; }
+      .device { transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="nav">
+        <a class="brand" href="/"><span class="brand-mark">▣</span>교실 화면 모아보기</a>
+        <a class="small" href="/student">학생 입장 →</a>
+      </div>
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">설치 없이 주소 하나로</span>
+          <h1>우리 반 아이들 화면,<br><em>선생님 PC에서 한눈에</em></h1>
+          <p>교실을 한 바퀴 돌지 않아도 학생들이 지금 무엇을 하고 있는지 볼 수 있어요.
+            회원가입 없이 크롬에서 바로 써요.</p>
+          <div class="cta">
+            <a class="main" href="/teacher">선생님으로 시작하기</a>
+            <a href="/student">학생으로 들어가기</a>
+          </div>
+          <div class="badges">
+            <span>무료 · 광고 없음</span>
+            <span>회원가입 없음</span>
+            <span>녹화 · 저장 안 함</span>
+          </div>
+        </div>
+        <div class="device" aria-hidden="true">
+          <div class="device-bar"><i></i><i></i><i></i>선생님 화면<span class="code">4821</span></div>
+          <div class="mock">
+            <div></div><div class="fav"></div><div></div><div></div>
+            <div></div><div></div><div class="off"></div><div class="fav"></div>
+            <div></div><div></div><div></div><div></div>
+            <div class="off"></div><div></div><div class="fav"></div><div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">기능</span>
+        <h2>수업에 꼭 필요한 세 가지 보기</h2>
+        <p class="lead">복잡한 기능 없이, 보고 싶은 화면만 골라 봐요.</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="ic mint">▦</div>
+          <h3>반 전체 보기</h3>
+          <p>들어온 학생 화면이 번호 순으로 한 화면에 모여요. 인원에 맞춰 칸이 자동으로 나뉘고, 아직 화면을 안 보낸 학생도 바로 보여요.</p>
+        </div>
+        <div class="card">
+          <div class="ic sun">★</div>
+          <h3>즐겨찾기 학생만 보기</h3>
+          <p>☆를 눌러 둔 학생만 모아 봐요. 도움이 필요한 학생이나 모둠 대표를 따로 살필 때 좋아요. 새로고침해도 그대로 남아요.</p>
+        </div>
+        <div class="card">
+          <div class="ic sky">⤢</div>
+          <h3>한 명 크게 보기</h3>
+          <p>화면을 누르면 그 학생 화면만 크게 떠요. 크게 볼 때는 화질이 자동으로 올라가고, ← → 키로 다음 학생으로 넘겨요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">사용 방법</span>
+        <h2>1분이면 시작해요</h2>
+        <p class="lead">선생님은 코드를 띄우고, 학생은 코드를 넣으면 끝이에요.</p>
+      </div>
+      <div class="steps">
+        <div class="box">
+          <h3><span class="who-tag t">선생님</span>교사 PC에서</h3>
+          <ol>
+            <li>크롬에서 <code>/teacher</code> 주소를 열어요.</li>
+            <li>화면 위에 <b>교실 코드(4자리)</b>가 나와요.</li>
+            <li><b>'코드 크게 보기'</b>로 전자칠판에 코드를 띄워요.</li>
+            <li>학생 화면이 들어오면 <b>전체 · 즐겨찾기 · 한 명</b>으로 골라 봐요.</li>
+          </ol>
+        </div>
+        <div class="box s">
+          <h3><span class="who-tag s">학생</span>크롬북 · 노트북에서</h3>
+          <ol>
+            <li>크롬에서 <code>/student</code> 주소를 열어요.</li>
+            <li>교실 코드와 이름(예: 12번 김하늘)을 넣고 <b>들어가기</b>.</li>
+            <li><b>'화면 보내기 시작'</b> → <b>'전체 화면'</b> → <b>'공유'</b>.</li>
+            <li>초록불과 "선생님께 화면을 보내고 있어요"가 뜨면 끝!</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">지원 기기</span>
+        <h2>어떤 기기에서 되나요?</h2>
+        <p class="lead">브라우저의 화면 공유 기능을 써요. 컴퓨터의 크롬이면 돼요.</p>
+      </div>
+      <div class="devices">
+        <div class="dev"><span class="tag yes">가능</span><h3>크롬북</h3><p>크롬에서 바로 돼요.</p></div>
+        <div class="dev"><span class="tag yes">가능</span><h3>윈도우 노트북</h3><p>크롬 또는 엣지에서 열어 주세요.</p></div>
+        <div class="dev"><span class="tag yes">가능</span><h3>맥</h3><p>크롬에서 열고, 처음 한 번 '화면 기록' 권한을 허용해요.</p></div>
+        <div class="dev"><span class="tag no">불가</span><h3>태블릿 · 휴대폰</h3><p>모바일 브라우저는 화면 보내기를 지원하지 않아요.</p></div>
+      </div>
+      <p class="note center">카카오톡이나 QR 앱 안에서 열면 화면 공유가 안 돼요. 꼭 크롬에서 열어 주세요.</p>
+    </div>
+  </section>
+
+  <section class="soft">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">FAQ</span>
+        <h2>자주 묻는 질문</h2>
+        <p class="lead">막히는 부분이 있으면 여기부터 확인해 주세요.</p>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>처음 열 때 오래 걸려요</summary>
+          <p>무료 서버라 한동안 아무도 쓰지 않으면 잠들어요. 처음 열 때 1분쯤 기다리면 깨어나요. 수업 몇 분 전에 선생님 화면을 미리 열어 두세요.</p>
+        </details>
+        <details>
+          <summary>"교실 코드를 다시 확인해 주세요"가 떠요</summary>
+          <p>코드가 틀렸거나 서버가 다시 시작되어 코드가 바뀐 경우예요. 선생님 화면에 지금 보이는 코드로 다시 넣어 주세요.</p>
+        </details>
+        <details>
+          <summary>학생은 들어왔는데 화면이 "연결 중…"에서 멈춰요</summary>
+          <p>학생이 '화면 보내기 멈추기'를 눌렀다가 다시 시작해 보세요. 그래도 안 되면 학교 인터넷망이 연결을 막고 있을 수 있어요.</p>
+        </details>
+        <details>
+          <summary>창 하나만 보여요</summary>
+          <p>학생이 '전체 화면' 대신 창이나 탭을 고른 경우예요. 멈췄다가 '전체 화면'을 골라 다시 시작하면 돼요.</p>
+        </details>
+        <details>
+          <summary>교실 코드가 다른 반에 알려졌어요</summary>
+          <p>선생님 화면의 <b>'새 코드 받기'</b>를 누르면 새 코드가 나와요. 지금 들어와 있는 학생은 모두 나가고, 새 코드로 다시 들어와야 해요.</p>
+        </details>
+        <details>
+          <summary>학생끼리 서로의 화면을 볼 수 있나요?</summary>
+          <p>아니요. 학생은 자기 화면을 선생님께 보내기만 할 수 있고, 다른 학생 화면은 볼 수 없어요.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">개인정보</span>
+        <h2>개인정보는 이렇게 지켜요</h2>
+        <p class="lead">필요한 것만, 수업 시간 동안만 써요.</p>
+      </div>
+      <div class="privacy-grid">
+        <div class="pv"><b>회원가입 없음</b><span>이메일이나 전화번호를 받지 않아요.</span></div>
+        <div class="pv"><b>이름은 저장 안 함</b><span>수업 중 선생님 화면에 보여 주는 데만 쓰여요.</span></div>
+        <div class="pv"><b>녹화 · 저장 안 함</b><span>화면은 학생 기기에서 선생님 PC로 바로 전달돼요.</span></div>
+        <div class="pv"><b>언제든 멈추기</b><span>학생이 '공유 중지'로 바로 끝낼 수 있어요.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>이제 바로 써 보세요</h2>
+      <p class="lead">선생님 화면을 열고, 학생들에게 교실 코드를 알려 주면 끝이에요.</p>
+      <div class="cta">
+        <a class="main" href="/teacher">선생님으로 시작하기</a>
+        <a href="/student">학생으로 들어가기</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">교실 화면 모아보기 · 수업에 쓰려고 직접 만든 무료 웹앱</div>
+  </footer>
+
+</body>
+</html>
