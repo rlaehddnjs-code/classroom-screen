@@ -10,7 +10,9 @@
   <div class="student">
     <!-- 1단계: 교실 들어가기 -->
     <div class="panel" id="joinPanel">
+      <div class="panel-icon">▣</div>
       <h1>교실 들어가기</h1>
+      <p class="panel-sub">선생님이 알려 준 코드와 내 이름을 넣어요</p>
       <div class="warnbox hidden" id="browserWarn">
         이 브라우저에서는 화면 공유가 안 돼요.<br>크롬(또는 엣지)으로 열어 주세요.
       </div>
@@ -24,7 +26,8 @@
 
     <!-- 2단계: 화면 보내기 -->
     <div class="panel hidden" id="sharePanel">
-      <div class="who"><b id="myName"></b> · 교실 <b id="myCode"></b></div>
+      <div class="panel-icon">↗</div>
+      <div class="who"><b id="myName" style="font-size:20px"></b><span class="pill">교실 <span id="myCode"></span></span></div>
       <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">연결 중…</span></div>
       <button class="primary big" id="shareBtn">화면 보내기 시작</button>
       <button class="big hidden" id="stopBtn">화면 보내기 멈추기</button>

@@ -251,12 +251,12 @@
     if (!list.length) {
       empty.classList.remove('hidden');
       if (view === 'fav' && all.length) {
-        empty.innerHTML = '<div><b>즐겨찾기한 학생이 없어요</b><br>학생 화면 아래 ☆를 누르면 여기에 모여요.</div>';
+        empty.innerHTML = '<div><b class="em-title">즐겨찾기한 학생이 없어요</b>학생 화면 아래 ☆를 누르면 여기에 모여요.</div>';
       } else {
-        empty.innerHTML = '<div><b>아직 들어온 학생이 없어요</b><br>학생들에게 크롬에서 <b></b> 에 접속해<br>교실 코드 <b></b> 를 넣으라고 알려 주세요.</div>';
-        const bs = empty.querySelectorAll('b');
-        bs[1].textContent = location.host + '/student';
-        bs[2].textContent = room ? room.code : '';
+        empty.innerHTML = '<div><b class="em-title">아직 들어온 학생이 없어요</b>학생들에게 크롬에서 <b class="em-key"></b> 에 접속해<br>교실 코드 <b class="em-key"></b> 를 넣으라고 알려 주세요.</div>';
+        const bs = empty.querySelectorAll('.em-key');
+        bs[0].textContent = location.host + '/student';
+        bs[1].textContent = room ? room.code : '';
       }
     } else {
       empty.classList.add('hidden');
