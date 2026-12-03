@@ -4,8 +4,10 @@
   const socket = io({ autoConnect: true });
 
   const QUALITY = {
-    low:  { maxBitrate: 300000,  maxFramerate: 5,  scaleResolutionDownBy: 2 }, // 모아보기용
-    high: { maxBitrate: 2500000, maxFramerate: 15, scaleResolutionDownBy: 1 }  // 한 명 크게 보기용
+    // 모아보기용: 부드러움 우선(초당 15장)
+    low:  { enc: { maxBitrate: 800000,  maxFramerate: 15, scaleResolutionDownBy: 1.5 }, pref: 'maintain-framerate' },
+    // 한 명 크게 보기용: 글씨가 또렷하게
+    high: { enc: { maxBitrate: 3000000, maxFramerate: 20, scaleResolutionDownBy: 1 },   pref: 'balanced' }
   };
 
   let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
@@ -71,7 +73,7 @@
   async function startShare() {
     try {
       stream = await navigator.mediaDevices.getDisplayMedia({
-        video: { displaySurface: 'monitor', frameRate: { ideal: 15, max: 15 }, width: { max: 1920 }, height: { max: 1080 } },
+        video: { displaySurface: 'monitor', frameRate: { ideal: 20, max: 30 }, width: { max: 1920 }, height: { max: 1080 } },
         audio: false,
         selfBrowserSurface: 'exclude',
         monitorTypeSurfaces: 'include'
@@ -155,7 +157,10 @@
     try {
       const params = sender.getParameters();
       if (!params.encodings || !params.encodings.length) params.encodings = [{}];
-      Object.assign(params.encodings[0], QUALITY[quality]);
+      Object.assign(params.encodings[0], QUALITY[quality].enc);
+      // 화면 공유는 기본값이 '해상도 유지'라서 인터넷이 조금만 느려도 초당 장수를 확 줄여 버립니다.
+      // 모아보기에서는 '부드러움 유지'로 바꿔 끊김을 줄입니다.
+      params.degradationPreference = QUALITY[quality].pref;
       await sender.setParameters(params);
     } catch (e) {}
   }
